@@ -1,0 +1,165 @@
+"""
+New Year 2026 Promotional Image Generator API
+FastAPI application for generating promotional images using AI
+"""
+
+import logging
+import os
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI, HTTPException, status
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
+
+from app.models import GeneratePromoImageRequest, GeneratePromoImageResponse
+from app.services.image_generator import ImageGeneratorService
+from app.config import settings
+
+# Configure logging
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
+    handlers=[
+        logging.StreamHandler(),
+        logging.FileHandler("app.log")
+    ]
+)
+
+logger = logging.getLogger(__name__)
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    """Application lifespan manager"""
+    logger.info("Starting New Year 2026 Promo Image Generator API")
+    logger.info(f"Output directory: {settings.OUTPUT_DIR}")
+
+    # Create output directory if it doesn't exist
+    os.makedirs(settings.OUTPUT_DIR, exist_ok=True)
+    os.makedirs(os.path.join(settings.OUTPUT_DIR, "backgrounds"), exist_ok=True)
+    os.makedirs(os.path.join(settings.OUTPUT_DIR, "final"), exist_ok=True)
+
+    yield
+
+    logger.info("Shutting down API")
+
+
+app = FastAPI(
+    title="New Year 2026 Promo Image Generator",
+    description="AI-powered API for generating New Year 2026 promotional images",
+    version="1.0.0",
+    lifespan=lifespan
+)
+
+# CORS middleware
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+# Mount static files directory for serving generated images
+app.mount(
+    f"/{settings.OUTPUT_DIR}",
+    StaticFiles(directory=settings.OUTPUT_DIR),
+    name="generated_images"
+)
+
+
+@app.get("/")
+async def root():
+    """Health check endpoint"""
+    return {
+        "service": "New Year 2026 Promo Image Generator",
+        "status": "healthy",
+        "version": "1.0.0"
+    }
+
+
+@app.get("/health")
+async def health_check():
+    """Detailed health check"""
+    return {
+        "status": "healthy",
+        "openai_key_configured": bool(settings.OPENAI_API_KEY),
+        "output_dir": settings.OUTPUT_DIR,
+        "output_dir_exists": os.path.exists(settings.OUTPUT_DIR)
+    }
+
+
+@app.post(
+    "/api/generate-promo-image",
+    response_model=GeneratePromoImageResponse,
+    status_code=status.HTTP_200_OK
+)
+async def generate_promo_image(request: GeneratePromoImageRequest):
+    """
+    Generate a New Year 2026 promotional image
+
+    This endpoint generates a promotional image with:
+    - New Year 2026 theme background (AI-generated)
+    - Business logo in top-right corner
+    - Business name in top-left corner
+    - Product image centered
+    - Accurate text overlays: "Happy New Year 2026", "50% Discount", "All Services / Products"
+    - Correct aspect ratio as specified
+
+    Args:
+        request: Image generation request with business details
+
+    Returns:
+        Response containing the URL of the generated image
+
+    Raises:
+        HTTPException: If image generation fails
+    """
+    logger.info(f"Received image generation request for business: {request.business_name}")
+    logger.info(f"Aspect ratio: {request.aspect_ratio}")
+
+    try:
+        # Initialize image generator service
+        image_service = ImageGeneratorService()
+
+        # Generate the promotional image
+        image_url = await image_service.generate_promo_image(request)
+
+        logger.info(f"Successfully generated image: {image_url}")
+
+        return GeneratePromoImageResponse(image_url=image_url)
+
+    except ValueError as e:
+        logger.error(f"Validation error: {str(e)}")
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=str(e)
+        )
+    except Exception as e:
+        logger.error(f"Error generating image: {str(e)}", exc_info=True)
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Failed to generate promotional image: {str(e)}"
+        )
+
+
+@app.exception_handler(Exception)
+async def global_exception_handler(request, exc):
+    """Global exception handler"""
+    logger.error(f"Unhandled exception: {str(exc)}", exc_info=True)
+    return JSONResponse(
+        status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+        content={"detail": "An unexpected error occurred"}
+    )
+
+
+if __name__ == "__main__":
+    import uvicorn
+    uvicorn.run(
+        "main:app",
+        host="0.0.0.0",
+        port=8000,
+        reload=True,
+        log_level="info"
+    )

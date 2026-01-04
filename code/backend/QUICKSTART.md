@@ -1,0 +1,183 @@
+# Quick Start Guide
+
+Get up and running with the New Year 2026 Promo Image Generator in 5 minutes!
+
+## Prerequisites
+
+- Python 3.11+ OR Docker
+- OpenAI API key with DALL-E 3 access
+
+## Option 1: Run with Python (Local Development)
+
+### Step 1: Install Dependencies
+
+```bash
+# Navigate to backend directory
+cd code/backend
+
+# Create virtual environment
+python -m venv venv
+
+# Activate virtual environment
+# On Windows:
+venv\Scripts\activate
+# On macOS/Linux:
+source venv/bin/activate
+
+# Install dependencies
+pip install -r requirements.txt
+```
+
+### Step 2: Configure Environment
+
+```bash
+# Copy example env file
+cp .env.example .env
+
+# Edit .env and add your OpenAI API key
+# OPENAI_API_KEY=sk-your-key-here
+```
+
+### Step 3: Run the API
+
+```bash
+# Start the server
+python main.py
+
+# Or with uvicorn directly:
+uvicorn main:app --reload
+```
+
+The API will be available at:
+- **API**: http://localhost:8000
+- **Docs**: http://localhost:8000/docs
+- **Health**: http://localhost:8000/health
+
+### Step 4: Test the API
+
+```bash
+# In a new terminal, run the test script
+python test_api.py
+```
+
+## Option 2: Run with Docker (Production-like)
+
+### Step 1: Build and Run
+
+```bash
+# Navigate to backend directory
+cd code/backend
+
+# Set your OpenAI API key
+export OPENAI_API_KEY=sk-your-key-here
+
+# Build and run with docker-compose
+docker-compose up -d
+
+# View logs
+docker-compose logs -f
+```
+
+### Step 2: Test
+
+```bash
+# Test the API
+curl http://localhost:8000/health
+```
+
+## Make Your First Request
+
+### Using cURL
+
+```bash
+curl -X POST "http://localhost:8000/api/generate-promo-image" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "business_name": "My Awesome Business",
+    "logo_url": "https://via.placeholder.com/300x300/0000FF/FFFFFF?text=LOGO",
+    "product_image_url": "https://via.placeholder.com/600x600/FF0000/FFFFFF?text=PRODUCT",
+    "aspect_ratio": "9:16"
+  }'
+```
+
+### Using Python
+
+```python
+import requests
+
+response = requests.post(
+    "http://localhost:8000/api/generate-promo-image",
+    json={
+        "business_name": "My Awesome Business",
+        "logo_url": "https://via.placeholder.com/300x300",
+        "product_image_url": "https://via.placeholder.com/600x600",
+        "aspect_ratio": "9:16"
+    }
+)
+
+print(response.json())
+# Output: {"image_url": "http://localhost:8000/generated_images/final/promo-2026-xxx.png"}
+```
+
+### Using the Interactive Docs
+
+1. Open http://localhost:8000/docs
+2. Click on `POST /api/generate-promo-image`
+3. Click "Try it out"
+4. Fill in the request body
+5. Click "Execute"
+
+## Expected Response Time
+
+- **First request**: 20-40 seconds (DALL-E 3 generation + composition)
+- **Subsequent requests**: 20-40 seconds (each request generates a new unique image)
+
+## View Generated Images
+
+Generated images are saved to:
+```
+generated_images/
+├── backgrounds/     # AI-generated backgrounds
+└── final/          # Final composed images
+```
+
+Access via URL: `http://localhost:8000/generated_images/final/promo-2026-xxx.png`
+
+## Troubleshooting
+
+### Error: "OPENAI_API_KEY not configured"
+
+Make sure your `.env` file contains:
+```
+OPENAI_API_KEY=sk-your-actual-key-here
+```
+
+### Error: Port 8000 already in use
+
+```bash
+# Change port in main.py or use:
+uvicorn main:app --port 8001
+```
+
+### Docker: Container not starting
+
+```bash
+# Check logs
+docker-compose logs
+
+# Rebuild container
+docker-compose down
+docker-compose build --no-cache
+docker-compose up -d
+```
+
+## Next Steps
+
+- Read the full [README.md](README.md) for detailed documentation
+- Customize font sizes and colors in [app/config.py](app/config.py)
+- Modify the DALL-E prompt in [app/services/dalle_service.py](app/services/dalle_service.py)
+- Add your own fonts to improve text rendering
+
+## Support
+
+For issues or questions, check the main README.md or contact support.

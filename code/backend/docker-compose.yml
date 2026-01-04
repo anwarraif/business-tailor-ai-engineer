@@ -1,0 +1,27 @@
+version: '3.8'
+
+services:
+  api:
+    build: .
+    container_name: promo-image-generator-api
+    ports:
+      - "8000:8000"
+    environment:
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - DALLE_MODEL=dall-e-3
+      - DALLE_QUALITY=hd
+      - OUTPUT_DIR=generated_images
+      - BASE_URL=http://localhost:8000
+    volumes:
+      - ./generated_images:/app/generated_images
+      - ./app.log:/app/app.log
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import requests; requests.get('http://localhost:8000/health')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
+volumes:
+  generated_images:
