@@ -318,8 +318,8 @@ class ImageCompositionService:
         )
         logger.info(f"[{generation_id}] Business name placed: '{business_name}'")
 
-        # 2. "Happy New Year 2026" (upper-middle section)
-        title_y = int(height * 0.15)  # 15% from top
+        # 2. "Happy New Year 2026" (upper section, cleaner spacing)
+        title_y = int(height * 0.12)  # 12% from top (moved up slightly)
         self._draw_centered_text_with_shadow(
             draw=draw,
             text=self.TEXT_HAPPY_NEW_YEAR,
@@ -331,8 +331,8 @@ class ImageCompositionService:
         )
         logger.info(f"[{generation_id}] Title placed: '{self.TEXT_HAPPY_NEW_YEAR}'")
 
-        # 3. "50% Discount" (middle section, prominent)
-        discount_y = int(height * 0.70)  # 70% from top
+        # 3. "50% Discount" (lower section, more prominent spacing)
+        discount_y = int(height * 0.72)  # 72% from top (moved down for better balance)
         self._draw_centered_text_with_shadow(
             draw=draw,
             text=self.TEXT_DISCOUNT,
@@ -345,8 +345,8 @@ class ImageCompositionService:
         )
         logger.info(f"[{generation_id}] Discount placed: '{self.TEXT_DISCOUNT}'")
 
-        # 4. "All Services / Products" (below discount)
-        subtitle_y = discount_y + settings.DISCOUNT_FONT_SIZE + 20
+        # 4. "All Services / Products" (below discount with better spacing)
+        subtitle_y = discount_y + settings.DISCOUNT_FONT_SIZE + 30  # Increased spacing from 20 to 30
         self._draw_centered_text_with_shadow(
             draw=draw,
             text=self.TEXT_ALL_PRODUCTS,

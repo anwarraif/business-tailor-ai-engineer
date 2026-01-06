@@ -16,7 +16,7 @@ Get up and running with the New Year 2026 Promo Image Generator in 5 minutes!
 cd code/backend
 
 # Create virtual environment
-python -m venv venv
+python3.11 -m venv venv
 
 # Activate virtual environment
 # On Windows:
@@ -49,9 +49,9 @@ uvicorn main:app --reload
 ```
 
 The API will be available at:
-- **API**: http://localhost:8000
-- **Docs**: http://localhost:8000/docs
-- **Health**: http://localhost:8000/health
+- **API**: http://localhost:8080
+- **Docs**: http://localhost:8080/docs
+- **Health**: http://localhost:8080/health
 
 ### Step 4: Test the API
 
@@ -82,7 +82,7 @@ docker-compose logs -f
 
 ```bash
 # Test the API
-curl http://localhost:8000/health
+curl http://localhost:8080/health
 ```
 
 ## Make Your First Request
@@ -90,7 +90,7 @@ curl http://localhost:8000/health
 ### Using cURL
 
 ```bash
-curl -X POST "http://localhost:8000/api/generate-promo-image" \
+curl -X POST "http://localhost:8080/api/generate-promo-image" \
   -H "Content-Type: application/json" \
   -d '{
     "business_name": "My Awesome Business",
@@ -106,7 +106,7 @@ curl -X POST "http://localhost:8000/api/generate-promo-image" \
 import requests
 
 response = requests.post(
-    "http://localhost:8000/api/generate-promo-image",
+    "http://localhost:8080/api/generate-promo-image",
     json={
         "business_name": "My Awesome Business",
         "logo_url": "https://via.placeholder.com/300x300",
@@ -116,16 +116,33 @@ response = requests.post(
 )
 
 print(response.json())
-# Output: {"image_url": "http://localhost:8000/generated_images/final/promo-2026-xxx.png"}
+# Output: {"image_url": "http://localhost:8080/generated_images/final/promo-2026-xxx.png"}
 ```
 
 ### Using the Interactive Docs
 
-1. Open http://localhost:8000/docs
+1. Open http://localhost:8080/docs
 2. Click on `POST /api/generate-promo-image`
 3. Click "Try it out"
-4. Fill in the request body
+4. Fill in the request body with this example:
+   ```json
+   {
+     "business_name": "Tech Solutions Inc",
+     "logo_url": "https://picsum.photos/300",
+     "product_image_url": "https://picsum.photos/600",
+     "aspect_ratio": "9:16"
+   }
+   ```
+
+   **Alternative image URLs if the above doesn't work:**
+   - Logo: `https://dummyimage.com/300x300/0000ff/ffffff&text=LOGO`
+   - Product: `https://dummyimage.com/600x600/ff0000/ffffff&text=PRODUCT`
+
+   **Or use any publicly accessible image URLs you have**
+
 5. Click "Execute"
+6. Wait 20-40 seconds for the image to be generated
+7. The response will contain the image URL that you can open in your browser
 
 ## Expected Response Time
 
@@ -141,7 +158,7 @@ generated_images/
 └── final/          # Final composed images
 ```
 
-Access via URL: `http://localhost:8000/generated_images/final/promo-2026-xxx.png`
+Access via URL: `http://localhost:8080/generated_images/final/promo-2026-xxx.png`
 
 ## Troubleshooting
 
@@ -152,7 +169,7 @@ Make sure your `.env` file contains:
 OPENAI_API_KEY=sk-your-actual-key-here
 ```
 
-### Error: Port 8000 already in use
+### Error: Port 8080 already in use
 
 ```bash
 # Change port in main.py or use:
@@ -171,9 +188,56 @@ docker-compose build --no-cache
 docker-compose up -d
 ```
 
+## Security Features (Optional)
+
+### Enable API Key Authentication
+
+```bash
+# In .env file, uncomment and set:
+API_KEY=your-secret-key-123
+
+# Then use with requests:
+curl -X POST http://localhost:8080/api/generate-promo-image \
+  -H "X-API-Key: your-secret-key-123" \
+  -H "Content-Type: application/json" \
+  -d '{"business_name":"Test",...}'
+```
+
+### Configure Rate Limiting
+
+```bash
+# In .env file (already enabled by default):
+ENABLE_RATE_LIMITING=True
+RATE_LIMIT_PER_MINUTE=10
+RATE_LIMIT_PER_DAY=100
+```
+
+### Test Security Features
+
+```bash
+# Test content moderation (should fail with 400)
+curl -X POST http://localhost:8080/api/generate-promo-image \
+  -H "Content-Type: application/json" \
+  -d '{
+    "business_name": "Inappropriate porn content",
+    "logo_url": "https://via.placeholder.com/300",
+    "product_image_url": "https://via.placeholder.com/600",
+    "aspect_ratio": "9:16"
+  }'
+
+# Test rate limiting (requests 11-15 should return 429)
+for i in {1..15}; do
+  echo "Request $i"
+  python test_api.py
+done
+```
+
+For complete security documentation, see `../../documents/SECURITY_FEATURES.md`
+
 ## Next Steps
 
 - Read the full [README.md](README.md) for detailed documentation
+- See [../../documents/SECURITY_FEATURES.md](../../documents/SECURITY_FEATURES.md) for security setup
 - Customize font sizes and colors in [app/config.py](app/config.py)
 - Modify the DALL-E prompt in [app/services/dalle_service.py](app/services/dalle_service.py)
 - Add your own fonts to improve text rendering

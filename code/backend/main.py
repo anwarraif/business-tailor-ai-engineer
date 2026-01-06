@@ -7,7 +7,7 @@ import logging
 import os
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, HTTPException, status
+from fastapi import FastAPI, HTTPException, status, Request, Depends
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
@@ -15,6 +15,13 @@ from fastapi.staticfiles import StaticFiles
 from app.models import GeneratePromoImageRequest, GeneratePromoImageResponse
 from app.services.image_generator import ImageGeneratorService
 from app.config import settings
+from app.security import (
+    rate_limiter,
+    verify_api_key,
+    get_client_ip,
+    content_moderator,
+    api_key_header
+)
 
 # Configure logging
 logging.basicConfig(
@@ -95,7 +102,11 @@ async def health_check():
     response_model=GeneratePromoImageResponse,
     status_code=status.HTTP_200_OK
 )
-async def generate_promo_image(request: GeneratePromoImageRequest):
+async def generate_promo_image(
+    payload: GeneratePromoImageRequest,
+    http_request: Request,
+    api_key: str = Depends(api_key_header)
+):
     """
     Generate a New Year 2026 promotional image
 
@@ -107,24 +118,49 @@ async def generate_promo_image(request: GeneratePromoImageRequest):
     - Accurate text overlays: "Happy New Year 2026", "50% Discount", "All Services / Products"
     - Correct aspect ratio as specified
 
+    Security Features:
+    - API Key Authentication (optional, configured via API_KEY env var)
+    - Rate Limiting (10 requests/minute, 100 requests/day per IP)
+    - Content Moderation (prevents inappropriate business names)
+
     Args:
-        request: Image generation request with business details
+        payload: Image generation request with business details
+        http_request: FastAPI request object (for IP tracking)
+        api_key: API key from X-API-Key header (optional)
 
     Returns:
         Response containing the URL of the generated image
 
     Raises:
-        HTTPException: If image generation fails
+        HTTPException: If authentication fails, rate limit exceeded, or generation fails
     """
-    logger.info(f"Received image generation request for business: {request.business_name}")
-    logger.info(f"Aspect ratio: {request.aspect_ratio}")
+    # Security Layer 1: API Key Authentication
+    # Verify API key if authentication is enabled (set API_KEY in .env)
+    verify_api_key(api_key)
+
+    # Security Layer 2: Rate Limiting
+    # Prevent spam and control costs (DALL-E charges per image)
+    if settings.ENABLE_RATE_LIMITING:
+        client_ip = get_client_ip(http_request)
+        rate_limiter.check_rate_limit(client_ip)
+        logger.info(f"Rate limit check passed for IP: {client_ip}")
+
+    # Security Layer 3: Content Moderation (AI-Powered)
+    # Uses OpenAI Moderation API to detect inappropriate content
+    # Detects: sexual content, hate speech, violence, self-harm, etc.
+    # Fallback to keyword blacklist if API unavailable
+    await content_moderator.is_appropriate(payload.business_name)
+    logger.info(f"Content moderation passed for: {payload.business_name}")
+
+    logger.info(f"Received image generation request for business: {payload.business_name}")
+    logger.info(f"Aspect ratio: {payload.aspect_ratio}")
 
     try:
         # Initialize image generator service
         image_service = ImageGeneratorService()
 
         # Generate the promotional image
-        image_url = await image_service.generate_promo_image(request)
+        image_url = await image_service.generate_promo_image(payload)
 
         logger.info(f"Successfully generated image: {image_url}")
 
@@ -159,7 +195,7 @@ if __name__ == "__main__":
     uvicorn.run(
         "main:app",
         host="0.0.0.0",
-        port=8000,
+        port=8080,
         reload=True,
         log_level="info"
     )

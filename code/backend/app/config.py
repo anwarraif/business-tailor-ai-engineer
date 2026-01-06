@@ -17,7 +17,13 @@ class Settings(BaseSettings):
 
     # Image Configuration
     OUTPUT_DIR: str = "generated_images"
-    BASE_URL: str = "http://localhost:8000"
+    BASE_URL: str = "http://localhost:8080"
+
+    # Security Configuration
+    API_KEY: Optional[str] = None  # Set to enable API key authentication
+    ENABLE_RATE_LIMITING: bool = True
+    RATE_LIMIT_PER_MINUTE: int = 10  # Max requests per minute per IP
+    RATE_LIMIT_PER_DAY: int = 100  # Max requests per day per IP
 
     # DALL-E 3 size constraints
     # DALL-E 3 only supports: 1024x1024, 1792x1024, 1024x1792

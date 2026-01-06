@@ -13,6 +13,7 @@ Pillow==10.2.0
 # HTTP Client
 aiohttp==3.9.1
 httpx==0.26.0
+requests
 
 # Python ASGI server
 python-multipart==0.0.6

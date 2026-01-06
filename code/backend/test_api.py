@@ -13,7 +13,7 @@ def test_health_check():
     print("Testing Health Check Endpoint")
     print("="*60)
 
-    url = "http://localhost:8000/health"
+    url = "http://localhost:8080/health"
 
     try:
         response = requests.get(url)
@@ -31,7 +31,7 @@ def test_generate_promo_image():
     print("Testing Promo Image Generation")
     print("="*60)
 
-    url = "http://localhost:8000/api/generate-promo-image"
+    url = "http://localhost:8080/api/generate-promo-image"
 
     # Test payload with placeholder images
     payload = {
@@ -79,7 +79,7 @@ def test_different_aspect_ratios():
     print("Testing Different Aspect Ratios")
     print("="*60)
 
-    url = "http://localhost:8000/api/generate-promo-image"
+    url = "http://localhost:8080/api/generate-promo-image"
 
     aspect_ratios = ["9:16", "16:9", "1:1", "4:3"]
 
@@ -116,7 +116,7 @@ def test_invalid_inputs():
     print("Testing Input Validation")
     print("="*60)
 
-    url = "http://localhost:8000/api/generate-promo-image"
+    url = "http://localhost:8080/api/generate-promo-image"
 
     # Test cases with invalid inputs
     test_cases = [

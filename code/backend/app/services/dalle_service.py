@@ -91,15 +91,50 @@ class DalleService:
         Returns:
             Detailed prompt string
         """
-        prompt = """
+        import random
+
+        # Multiple theme variations for diversity
+        themes = [
+            {
+                "colors": "gold, silver, and deep blue",
+                "background": "midnight blue to rich purple gradient",
+                "elements": "elegant fireworks bursting with sparkling bokeh lights"
+            },
+            {
+                "colors": "champagne gold, rose gold, and white",
+                "background": "soft cream to light champagne gradient",
+                "elements": "floating golden particles and soft glowing stars"
+            },
+            {
+                "colors": "emerald green, gold, and ivory",
+                "background": "deep forest green to warm ivory gradient",
+                "elements": "elegant swirling ribbons and shimmering light rays"
+            },
+            {
+                "colors": "royal blue, platinum silver, and white",
+                "background": "navy blue to silver gradient",
+                "elements": "cascading sparkles and radiant light bursts"
+            },
+            {
+                "colors": "ruby red, gold, and black",
+                "background": "rich black to deep red gradient",
+                "elements": "luxurious gold dust and festive light streaks"
+            }
+        ]
+
+        # Randomly select a theme for variety
+        theme = random.choice(themes)
+
+        prompt = f"""
 A stunning New Year 2026 promotional background image with a festive celebration theme.
-The image features elegant fireworks bursting in gold, silver, and deep blue colors against
-a premium gradient background transitioning from midnight blue to rich purple.
-Sparkling bokeh lights and subtle confetti particles float throughout the scene.
-The composition has a clean center area perfect for product placement, with decorative
-elements concentrated on the sides and top. Professional, modern, and luxurious aesthetic
-suitable for a high-end promotional poster. NO TEXT, NO NUMBERS - pure visual design only.
+The image features {theme['elements']} in {theme['colors']} colors against
+a premium {theme['background']}. Subtle confetti particles float throughout the scene.
+The composition has a VERY CLEAN CENTER AREA (50% of the image) perfect for product placement,
+with decorative elements concentrated ONLY on the edges, corners, and outer borders.
+Professional, modern, and luxurious aesthetic suitable for a high-end promotional poster.
+NO TEXT, NO NUMBERS, NO WORDS - pure visual design only with maximum empty space in the center.
 The atmosphere is celebratory yet sophisticated, with soft glowing effects and a premium feel.
+Ensure the center is minimalist and uncluttered for easy overlay placement.
 """
         return prompt.strip()
 
