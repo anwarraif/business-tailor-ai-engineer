@@ -5,7 +5,7 @@ Orchestrates the complete image generation pipeline
 
 import logging
 import uuid
-from typing import Dict
+from typing import Dict, Tuple
 
 from app.models import GeneratePromoImageRequest
 from app.services.dalle_service import DalleService
@@ -32,7 +32,7 @@ class ImageGeneratorService:
         self.dalle_service = DalleService()
         self.composition_service = ImageCompositionService()
 
-    async def generate_promo_image(self, request: GeneratePromoImageRequest) -> str:
+    async def generate_promo_image(self, request: GeneratePromoImageRequest) -> Tuple[str, str]:
         """
         Generate a complete promotional image
 
@@ -40,7 +40,7 @@ class ImageGeneratorService:
             request: Image generation request
 
         Returns:
-            URL to the generated image
+            Tuple of (final_image_url, background_image_url)
 
         Raises:
             ValueError: If input validation fails
@@ -76,11 +76,12 @@ class ImageGeneratorService:
             )
             logger.info(f"[{generation_id}] Final image created: {final_image_path}")
 
-            # Step 4: Generate public URL
-            image_url = self._generate_public_url(final_image_path)
-            logger.info(f"[{generation_id}] Generation complete: {image_url}")
+            # Step 4: Generate public URLs
+            final_image_url = self._generate_public_url(final_image_path)
+            background_image_url = self._generate_public_url(background_path)
+            logger.info(f"[{generation_id}] Generation complete: {final_image_url}")
 
-            return image_url
+            return final_image_url, background_image_url
 
         except Exception as e:
             logger.error(f"[{generation_id}] Generation failed: {str(e)}", exc_info=True)

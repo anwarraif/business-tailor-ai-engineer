@@ -12,7 +12,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-from app.models import GeneratePromoImageRequest, GeneratePromoImageResponse
+from app.models import GeneratePromoImageRequest, GeneratePromoImageResponse, ImageUrls
 from app.services.image_generator import ImageGeneratorService
 from app.config import settings
 from app.security import (
@@ -160,11 +160,20 @@ async def generate_promo_image(
         image_service = ImageGeneratorService()
 
         # Generate the promotional image
-        image_url = await image_service.generate_promo_image(payload)
+        final_image_url, background_image_url = await image_service.generate_promo_image(payload)
 
-        logger.info(f"Successfully generated image: {image_url}")
+        logger.info(f"Successfully generated image: {final_image_url}")
 
-        return GeneratePromoImageResponse(image_url=image_url)
+        # Return layered URLs or single URL based on request
+        if payload.return_layers:
+            return GeneratePromoImageResponse(
+                image_urls=ImageUrls(
+                    background_image_url=background_image_url,
+                    final_image_url=final_image_url
+                )
+            )
+        else:
+            return GeneratePromoImageResponse(image_url=final_image_url)
 
     except ValueError as e:
         logger.error(f"Validation error: {str(e)}")

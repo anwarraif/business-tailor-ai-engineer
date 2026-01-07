@@ -144,6 +144,36 @@ print(response.json())
 6. Wait 20-40 seconds for the image to be generated
 7. The response will contain the image URL that you can open in your browser
 
+### Getting Layered Images (Background + Final)
+
+If you want to get both the background image (from DALL-E) and the final composed image, set `return_layers` to `true`:
+
+```json
+{
+  "business_name": "Tech Solutions Inc",
+  "logo_url": "https://picsum.photos/300",
+  "product_image_url": "https://picsum.photos/600",
+  "aspect_ratio": "9:16",
+  "return_layers": true
+}
+```
+
+**Response format:**
+```json
+{
+  "image_urls": {
+    "background_image_url": "http://localhost:8080/generated_images/backgrounds/bg-xxxxx.png",
+    "final_image_url": "http://localhost:8080/generated_images/final/promo-2026-xxxxx.png"
+  }
+}
+```
+
+**Use cases:**
+- Get the pure DALL-E background for other projects
+- Compare background vs final composition
+- Use background in different layouts
+- Archive both versions
+
 ## Expected Response Time
 
 - **First request**: 20-40 seconds (DALL-E 3 generation + composition)

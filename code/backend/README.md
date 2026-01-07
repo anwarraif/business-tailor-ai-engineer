@@ -5,7 +5,6 @@ AI-powered API service that generates professional New Year 2026 promotional ima
 ## Table of Contents
 - [Overview](#overview)
 - [Features](#features)
-- [Architecture](#architecture)
 - [How to Run](#how-to-run)
 - [API Usage](#api-usage)
 - [Image Generation Strategy](#image-generation-strategy)
@@ -32,35 +31,6 @@ The service ensures that all promotional text is pixel-perfect and never contain
 - **Automatic Layout**: Consistent positioning of business logos, product images, and text
 - **Production-Ready**: Comprehensive error handling, logging, and validation
 - **Docker Support**: Easy deployment with Docker containers
-
-## Architecture
-
-### System Architecture
-
-```
-┌─────────────────────────────────────────────────────────────┐
-│                     FastAPI Application                      │
-├─────────────────────────────────────────────────────────────┤
-│                                                               │
-│  ┌──────────────────────────────────────────────────────┐  │
-│  │          Image Generator Service                      │  │
-│  │  (Orchestrates the complete pipeline)                 │  │
-│  └───────────────┬──────────────────────────────────────┘  │
-│                  │                                           │
-│      ┌───────────┴───────────┐                              │
-│      ▼                       ▼                               │
-│  ┌─────────────┐      ┌──────────────────┐                 │
-│  │ DALL-E      │      │ Composition       │                 │
-│  │ Service     │      │ Service           │                 │
-│  │             │      │                   │                 │
-│  │ - Generate  │      │ - Download images │                 │
-│  │   background│      │ - Resize & fit    │                 │
-│  │ - Download  │      │ - Text rendering  │                 │
-│  │   to local  │      │ - Layer composit. │                 │
-│  └─────────────┘      └──────────────────┘                 │
-│                                                               │
-└─────────────────────────────────────────────────────────────┘
-```
 
 ### Image Generation Pipeline
 
@@ -205,10 +175,20 @@ docker-compose up -d
 }
 ```
 
-**Response:**
+**Response (default):**
 ```json
 {
-  "image_url": "http://localhost:8000/generated_images/final/promo-2026-abc123.png"
+  "image_url": "http://localhost:8080/generated_images/final/promo-2026-abc123.png"
+}
+```
+
+**Or with `return_layers: true`:**
+```json
+{
+  "image_urls": {
+    "background_image_url": "http://localhost:8080/generated_images/backgrounds/bg-abc123.png",
+    "final_image_url": "http://localhost:8080/generated_images/final/promo-2026-abc123.png"
+  }
 }
 ```
 
@@ -289,10 +269,10 @@ design only.
 ```
 
 **Key Points:**
-- ✅ Focus on visual elements only
-- ✅ Leave space for composition layers
-- ✅ Professional aesthetic
-- ❌ NO text in prompt (prevents AI text generation errors)
+- Focus on visual elements only
+- Leave space for composition layers
+- Professional aesthetic
+- NO text in prompt (prevents AI text generation errors)
 
 #### Phase 2: Programmatic Composition (PIL/Pillow)
 
@@ -328,16 +308,16 @@ draw.text(position, TEXT_HAPPY_NEW_YEAR, font=font, fill=color)
 ### Why Not Pure AI Generation?
 
 **Problem with AI-only approach:**
-- ❌ Text often contains typos or variations
-- ❌ Inconsistent spelling ("Happy New Yeat", "50% Discoutn")
-- ❌ Text can be cropped or poorly positioned
-- ❌ Layout varies between generations
-- ❌ Logo/product integration difficult
+- Text often contains typos or variations
+- Inconsistent spelling ("Happy New Yeat", "50% Discoutn")
+- Text can be cropped or poorly positioned
+- Layout varies between generations
+- Logo/product integration difficult
 
 **Our hybrid solution:**
-- ✅ AI handles what it's good at (creative backgrounds)
-- ✅ Code handles what it's good at (precision, consistency)
-- ✅ Best of both worlds
+- AI handles what it's good at (creative backgrounds)
+- Code handles what it's good at (precision, consistency)
+- Best of both worlds
 
 ## Design Decisions
 
@@ -351,11 +331,11 @@ draw.text(position, TEXT_HAPPY_NEW_YEAR, font=font, fill=color)
 - Separation of concerns: AI for creativity, code for precision
 
 **Trade-offs:**
-- ➕ Guaranteed text accuracy
-- ➕ Consistent layout
-- ➕ Professional quality
-- ➖ Additional processing time (download, composition)
-- ➖ More complex codebase
+- Guaranteed text accuracy
+- Consistent layout
+- Professional quality
+- Additional processing time (download, composition)
+- More complex codebase
 
 ### 2. Local Image Storage
 
@@ -573,12 +553,12 @@ def draw_centered_text(text, y_position, canvas_width):
 ### Result
 
 Every generated image has:
-- ✅ Logo in top-right corner
-- ✅ Business name in top-left corner
-- ✅ Product centered
-- ✅ Text properly positioned and readable
-- ✅ No cropped or overlapping elements
-- ✅ Consistent spacing and padding
+- Logo in top-right corner
+- Business name in top-left corner
+- Product centered
+- Text properly positioned and readable
+- No cropped or overlapping elements
+- Consistent spacing and padding
 
 ## Limitations
 
@@ -764,6 +744,174 @@ def validate_image_url(url):
 - Language parameter in request
 - Multi-language font support
 
+## PDF Requirements Compliance
+
+This section maps all requirements from the Take Home Test PDF to their implementation in the codebase.
+
+### Tech Stack Requirements
+
+**PDF Requirement:** Programming language: Python
+**Implementation:** Python 3.11
+**Location:** All files in `code/backend/`
+
+**PDF Requirement:** Backend framework: Free choice
+**Implementation:** FastAPI
+**Location:** `main.py`
+**Functions:** `create_application()`, `generate_promo_image()`
+
+**PDF Requirement:** Image generation model/API: Free choice
+**Implementation:** OpenAI DALL-E 3 + PIL/Pillow
+**Location:** `app/services/dalle_service.py`, `app/services/composition_service.py`
+**Functions:** `generate_background()`, `compose_image()`
+
+**PDF Requirement:** Image storage: Free choice
+**Implementation:** Local filesystem
+**Location:** `app/services/dalle_service.py`, `app/services/composition_service.py`
+**Functions:** `_download_image()`, `_save_final_image()`
+
+### API Specification Compliance
+
+**PDF Requirement:** Endpoint: POST /api/generate-promo-image
+**Implementation:** FastAPI endpoint
+**Location:** `main.py`
+**Functions:** `generate_promo_image()`
+
+**PDF Requirement:** Input JSON with business_name, logo_url, product_image_url, aspect_ratio
+**Implementation:** Pydantic validation
+**Location:** `app/models.py`
+**Class:** `GeneratePromoImageRequest`
+**Functions:** `validate_aspect_ratio()`
+
+**PDF Requirement:** Output JSON with image_url
+**Implementation:** Pydantic response model
+**Location:** `app/models.py`
+**Class:** `GeneratePromoImageResponse`
+
+**PDF Requirement:** Optional layered images output
+**Implementation:** Conditional response with image_urls
+**Location:** `app/models.py`, `main.py`
+**Class:** `ImageUrls`
+**Functions:** `generate_promo_image()` (returns tuple of URLs)
+
+### Image Requirements Compliance
+
+#### 1. Theme and Content
+
+**PDF Requirement:** Theme: New Year 2026
+**Implementation:** DALL-E prompt with New Year 2026 theme
+**Location:** `app/services/dalle_service.py`
+**Functions:** `_create_background_prompt()`
+
+**PDF Requirement:** Promotional image
+**Implementation:** Complete composition with all promotional elements
+**Location:** `app/services/composition_service.py`
+**Functions:** `compose_image()`, `_composite_layers()`
+
+**PDF Requirement:** Discount content: "50% Discount"
+**Implementation:** Text constant with exact string
+**Location:** `app/services/composition_service.py`
+**Constants:** `TEXT_DISCOUNT = "50% Discount"`
+**Functions:** `_add_text_overlays()`
+
+**PDF Requirement:** Content: "All Services / Products"
+**Implementation:** Text constant with exact string
+**Location:** `app/services/composition_service.py`
+**Constants:** `TEXT_ALL_PRODUCTS = "All Services / Products"`
+**Functions:** `_add_text_overlays()`
+
+#### 2. Text Accuracy
+
+**PDF Requirement:** Text must contain "Happy New Year 2026"
+**Implementation:** Text constant with exact string
+**Location:** `app/services/composition_service.py`
+**Constants:** `TEXT_HAPPY_NEW_YEAR = "Happy New Year 2026"`
+**Functions:** `_add_text_overlays()`
+
+**PDF Requirement:** No typos
+**Implementation:** Programmatic text rendering with PIL, not AI-generated
+**Location:** `app/services/composition_service.py`
+**Functions:** `_draw_text_with_shadow()`, `_draw_centered_text_with_shadow()`
+
+**PDF Requirement:** Clearly readable
+**Implementation:** Text shadows, contrasting colors, appropriate font sizes
+**Location:** `app/services/composition_service.py`
+**Functions:** `_draw_text_with_shadow()`, `_load_fonts()`
+
+**PDF Requirement:** Not cropped or cut off
+**Implementation:** Proportional positioning and text bounding box calculation
+**Location:** `app/services/composition_service.py`
+**Functions:** `_draw_centered_text_with_shadow()` (uses textbbox for centering)
+
+#### 3. Layout
+
+**PDF Requirement:** Business logo in top-right corner
+**Implementation:** Mathematical positioning
+**Location:** `app/services/composition_service.py`
+**Functions:** `_composite_layers()` (logo_x = width - logo.width - LOGO_PADDING)
+
+**PDF Requirement:** Business name in top-left corner
+**Implementation:** Fixed padding from edges
+**Location:** `app/services/composition_service.py`
+**Functions:** `_add_text_overlays()` (business_x = LOGO_PADDING, business_y = LOGO_PADDING)
+
+**PDF Requirement:** Product image centered
+**Implementation:** Mathematical centering algorithm
+**Location:** `app/services/composition_service.py`
+**Functions:** `_composite_layers()` (product_x = (width - product.width) // 2)
+
+**PDF Requirement:** Correct aspect ratio
+**Implementation:** Aspect ratio validation and dimension calculation
+**Location:** `app/models.py`, `app/services/image_generator.py`
+**Functions:** `validate_aspect_ratio()`, `_calculate_dimensions()`
+
+### Constraints and Expectations Compliance
+
+**PDF Requirement:** Free to choose approach
+**Implementation:** Hybrid approach (DALL-E 3 background + PIL composition)
+**Location:** `app/services/dalle_service.py`, `app/services/composition_service.py`
+**Functions:** `generate_background()`, `compose_image()`
+
+**PDF Requirement:** Explain text accuracy
+**Implementation:** Documented in README with code examples
+**Explanation:** Uses string constants and PIL programmatic rendering
+**Functions:** `_add_text_overlays()`, `_draw_text_with_shadow()`
+
+**PDF Requirement:** Explain layout consistency
+**Implementation:** Documented in README with positioning algorithms
+**Explanation:** Mathematical positioning with percentages and centering
+**Functions:** `_composite_layers()`, `_draw_centered_text_with_shadow()`
+
+**PDF Requirement:** Explain limitations
+**Implementation:** Documented in README Limitations section
+**Limitations:** Background variety, processing time, costs, DALL-E size constraints
+
+### Deliverables Compliance
+
+**PDF Requirement:** Source code
+**Implementation:** Complete codebase
+**Location:** `code/backend/` directory
+
+**PDF Requirement:** README with how to run
+**Implementation:** Multiple setup methods documented
+**Location:** This file, README.md
+**Sections:** "How to Run" with Python venv, Docker, and Docker Compose
+
+**PDF Requirement:** README with API usage
+**Implementation:** Comprehensive API documentation
+**Location:** This file, README.md
+**Sections:** "API Usage" with cURL, Python, and interactive docs examples
+
+**PDF Requirement:** README with prompt/image generation strategy
+**Implementation:** Detailed strategy explanation
+**Location:** This file, README.md
+**Sections:** "Image Generation Strategy" with hybrid approach details
+**Functions Referenced:** `_create_background_prompt()`, `compose_image()`
+
+**PDF Requirement:** README with design decisions and trade-offs
+**Implementation:** Complete design decisions documentation
+**Location:** This file, README.md
+**Sections:** "Design Decisions" with rationale and trade-offs
+
 ## Tech Stack
 
 ### Backend Framework
@@ -771,7 +919,7 @@ def validate_image_url(url):
 - **Uvicorn** - ASGI server for production deployment
 - **Pydantic** - Data validation and settings management
 
-### AI & Image Generation
+### Image Generation
 - **OpenAI API** - DALL-E 3 for background generation
 - **PIL/Pillow** - Image processing and composition
 
@@ -779,7 +927,7 @@ def validate_image_url(url):
 - **aiohttp** - Async HTTP client for image downloads
 - **httpx** - HTTP client library
 
-### Development & Deployment
+### Development and Deployment
 - **Docker** - Containerization
 - **Python 3.11** - Latest stable Python version
 
@@ -818,12 +966,4 @@ backend/
 
 ## Support & Contributing
 
-For questions, issues, or contributions, please contact the development team.
-
-## License
-
-Proprietary - All rights reserved
-
----
-
-**Generated with ❤️ for New Year 2026 celebrations**
+For questions, issues, or contributions, please contact kurniaanwarraif@gmail.com
