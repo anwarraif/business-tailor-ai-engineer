@@ -55,9 +55,6 @@ app.log
 .env.local
 .env.*.local
 
-# Generated images (you may want to keep these locally but not in git)
-generated_images/
-
 # IDE
 .vscode/
 .idea/
