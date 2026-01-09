@@ -40,10 +40,6 @@ env/
 .env.local
 .env.*.local
 
-# Generated images (keep folder, ignore contents)
-static/generated/*
-!static/generated/.gitkeep
-
 # Logs
 *.log
 logs/
