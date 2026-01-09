@@ -28,7 +28,7 @@ business-tailor-ai-engineer/
 **Method:**
 - Manual background image composition
 - Pillow (PIL) for all text and image overlays
-- No AI-generated backgrounds
+- AI-generated backgrounds
 - Pre-designed background templates or solid colors
 
 **Pros:**
@@ -51,7 +51,7 @@ business-tailor-ai-engineer/
 
 ---
 
-### Solution 2: Hybrid AI Generation (backend_v2/) - RECOMMENDED
+### Solution 2: Hybrid AI Generation (backend_v2/)
 
 **Approach:** AI-generated backgrounds with precise text/image overlay
 
@@ -388,7 +388,6 @@ VISUAL STYLE:
 **4. Storage**
 - Local filesystem not scalable
 - No automatic cleanup
-- Migration to S3/GCS recommended for production
 
 **5. Language Support**
 - Hardcoded English text
