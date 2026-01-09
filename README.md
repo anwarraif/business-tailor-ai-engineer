@@ -23,7 +23,7 @@ business-tailor-ai-engineer/
 
 **Directory:** `code/backend/`
 
-**Port:** 8000
+**Port:** 8080
 
 **Method:**
 - Manual background image composition

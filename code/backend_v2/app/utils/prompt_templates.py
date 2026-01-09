@@ -2,12 +2,13 @@
 Prompt templates for DALL-E 3 image generation.
 """
 
-# STEP 1: Pure background generation (NO TEXT whatsoever)
-DALLE_BACKGROUND_PROMPT = """Generate a New Year 2026 themed background image.
+# STEP 1: Pure background generation (NO TEXT, NO NUMBERS whatsoever)
+DALLE_BACKGROUND_PROMPT = """Generate a festive New Year celebration themed background image.
 
 CRITICAL REQUIREMENTS:
 ═══════════════════════════════════════════════════════════════════
-ABSOLUTELY NO TEXT, NO NUMBERS, NO LETTERS, NO TYPOGRAPHY
+ABSOLUTELY NO TEXT, NO NUMBERS, NO LETTERS, NO TYPOGRAPHY, NO DIGITS
+ABSOLUTELY NO YEAR NUMBERS (like 2026, 2025, 226, etc)
 ABSOLUTELY NO LOGOS, NO PRODUCT IMAGES
 ═══════════════════════════════════════════════════════════════════
 
@@ -40,25 +41,31 @@ VISUAL STYLE:
 - Smooth gradients from dark to darker
 - Professional, elegant, subtle
 
-FESTIVE THEME (New Year 2026):
+FESTIVE THEME (New Year Celebration ONLY - NO YEAR MENTIONED):
+- New Year celebration atmosphere with fireworks and lights
 - Abstract representation only (blurred lights, soft gradients)
+- Fireworks MUST be abstract shapes (no text, no numbers visible)
 - Push ALL decorative elements to extreme edges/corners
 - Use depth-of-field blur - background elements completely out of focus
 - Decorative elements must be TINY and DISTANT
+- DO NOT attempt to write or show any year number
+- Celebration atmosphere WITHOUT any text or numbers
 
 CRITICAL RULES (REPEAT):
 ═══════════════════════════════════════════════════════════════════
-NEVER include: text, numbers, letters, words, typography, digits
+NEVER include: text, numbers, letters, words, typography, digits, years
+NEVER write: 2026, 2025, 2024, 226, or any year number
 NEVER include: logos, brands, product images
 NEVER include: busy patterns in center/bottom zones
 ═══════════════════════════════════════════════════════════════════
 
 Think of this as a professional photo backdrop - completely clean and ready for overlay work.
+The year "2026" will be added separately via text overlay - DO NOT include any numbers.
 
 Quality: High resolution, professional, minimal
 Dimensions: {width}x{height} pixels
 Aspect Ratio: {aspect_ratio}
-Style: Clean backdrop, abstract festive atmosphere
+Style: Clean backdrop, abstract festive atmosphere, NO TEXT OR NUMBERS
 """
 
 # OCR prompt to detect unwanted text in DALL-E generated background
