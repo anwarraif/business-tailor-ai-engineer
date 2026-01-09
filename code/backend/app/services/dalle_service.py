@@ -129,12 +129,28 @@ class DalleService:
 A stunning New Year 2026 promotional background image with a festive celebration theme.
 The image features {theme['elements']} in {theme['colors']} colors against
 a premium {theme['background']}. Subtle confetti particles float throughout the scene.
-The composition has a VERY CLEAN CENTER AREA (50% of the image) perfect for product placement,
-with decorative elements concentrated ONLY on the edges, corners, and outer borders.
-Professional, modern, and luxurious aesthetic suitable for a high-end promotional poster.
-NO TEXT, NO NUMBERS, NO WORDS - pure visual design only with maximum empty space in the center.
-The atmosphere is celebratory yet sophisticated, with soft glowing effects and a premium feel.
-Ensure the center is minimalist and uncluttered for easy overlay placement.
+
+CRITICAL SAFE ZONES FOR OVERLAY PLACEMENT:
+- TOP ZONE (0-25% height): COMPLETELY CLEAR for business name and logo
+- UPPER-MIDDLE ZONE (25-55% height): VERY CLEAN minimal space for product image placement
+- LOWER ZONE (70-100% height): Open space for promotional text with subtle decorative elements
+
+DECORATIVE ELEMENTS PLACEMENT RULES:
+- Place fireworks, sparkles, bokeh ONLY at far LEFT and RIGHT edges (outer 15% on each side)
+- Place decorative ribbons, stars ONLY at BOTTOM THIRD (below 65% height)
+- Keep ALL corners clean and uncluttered
+- ABSOLUTELY NO decorative elements in the CENTER vertical corridor (30-70% width)
+- ABSOLUTELY NO numbers, "2026", or any text-like shapes anywhere in the image
+
+The CENTER of the image (both horizontally 30-70% and vertically 20-60%) must be
+PRISTINE, EMPTY, and MINIMALIST - like a clean canvas ready for product placement.
+Think of it as a "safe zone" that remains completely undecorated.
+
+Background should have subtle gradient and soft ambient lighting, with all busy visual
+elements concentrated ONLY at the extreme edges (left/right borders and bottom area).
+
+Professional, modern, luxurious aesthetic. Premium feel with sophisticated restraint.
+NO TEXT, NO NUMBERS, NO WORDS, NO "2026" SHAPES - pure abstract visual design only.
 """
         return prompt.strip()
 

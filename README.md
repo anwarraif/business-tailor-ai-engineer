@@ -192,37 +192,85 @@ docker-compose up -d
 }
 ```
 
-### Example with cURL
+### Example 1: Single URL Response
 
+**Request:**
 ```bash
-curl -X POST "http://localhost:8000/api/generate-promo-image" \
+curl -X POST "http://localhost:8080/api/generate-promo-image" \
   -H "Content-Type: application/json" \
   -d '{
-    "business_name": "Tech Solutions Inc",
-    "logo_url": "https://via.placeholder.com/300x300/0000FF/FFFFFF?text=LOGO",
-    "product_image_url": "https://via.placeholder.com/600x600/FF0000/FFFFFF?text=PRODUCT",
-    "aspect_ratio": "9:16"
+    "business_name": "Coffee House",
+    "logo_url": "https://marketplace.canva.com/EAGsF1voXMQ/1/0/1600w/canva-cokelat-hitam-minimalis-logo-kopi-qPWUcYN81C0.jpg",
+    "product_image_url": "https://images.pexels.com/photos/312418/pexels-photo-312418.jpeg",
+    "aspect_ratio": "9:16",
+    "return_layers": false
   }'
 ```
 
-### Example with Python
+**Response:**
+```json
+{
+  "image_url": "http://localhost:8080/generated_images/final/promo-2026-abc123.png"
+}
+```
+
+### Example 2: Layered URLs Response
+
+**Request:**
+```bash
+curl -X POST "http://localhost:8080/api/generate-promo-image" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "business_name": "Coffee House",
+    "logo_url": "https://marketplace.canva.com/EAGsF1voXMQ/1/0/1600w/canva-cokelat-hitam-minimalis-logo-kopi-qPWUcYN81C0.jpg",
+    "product_image_url": "https://images.pexels.com/photos/312418/pexels-photo-312418.jpeg",
+    "aspect_ratio": "9:16",
+    "return_layers": true
+  }'
+```
+
+**Response:**
+```json
+{
+  "image_urls": {
+    "background_image_url": "http://localhost:8080/generated_images/backgrounds/bg-abc123.png",
+    "final_image_url": "http://localhost:8080/generated_images/final/promo-2026-abc123.png"
+  }
+}
+```
+
+### Python Example
 
 ```python
 import requests
 
-url = "http://localhost:8000/api/generate-promo-image"
+url = "http://localhost:8080/api/generate-promo-image"
 
-payload = {
-    "business_name": "Tech Solutions Inc",
-    "logo_url": "https://via.placeholder.com/300x300/0000FF/FFFFFF?text=LOGO",
-    "product_image_url": "https://via.placeholder.com/600x600/FF0000/FFFFFF?text=PRODUCT",
-    "aspect_ratio": "9:16"
+# Example 1: Single URL
+payload_single = {
+    "business_name": "Coffee House",
+    "logo_url": "https://marketplace.canva.com/EAGsF1voXMQ/1/0/1600w/canva-cokelat-hitam-minimalis-logo-kopi-qPWUcYN81C0.jpg",
+    "product_image_url": "https://images.pexels.com/photos/312418/pexels-photo-312418.jpeg",
+    "aspect_ratio": "9:16",
+    "return_layers": False
 }
 
-response = requests.post(url, json=payload)
-result = response.json()
+response = requests.post(url, json=payload_single)
+print(response.json()['image_url'])
 
-print(f"Generated image: {result['image_url']}")
+# Example 2: Layered URLs
+payload_layered = {
+    "business_name": "Coffee House",
+    "logo_url": "https://marketplace.canva.com/EAGsF1voXMQ/1/0/1600w/canva-cokelat-hitam-minimalis-logo-kopi-qPWUcYN81C0.jpg",
+    "product_image_url": "https://images.pexels.com/photos/312418/pexels-photo-312418.jpeg",
+    "aspect_ratio": "9:16",
+    "return_layers": True
+}
+
+response = requests.post(url, json=payload_layered)
+result = response.json()
+print(f"Background: {result['image_urls']['background_image_url']}")
+print(f"Final: {result['image_urls']['final_image_url']}")
 ```
 
 ### Supported Aspect Ratios

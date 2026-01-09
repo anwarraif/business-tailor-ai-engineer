@@ -102,9 +102,9 @@ def test_different_aspect_ratios():
 
             if response.status_code == 200:
                 result = response.json()
-                print(f"✓ Success ({elapsed_time:.2f}s): {result['image_url']}")
+                print(f" Success ({elapsed_time:.2f}s): {result['image_url']}")
             else:
-                print(f"✗ Failed: {response.json()}")
+                print(f" Failed: {response.json()}")
 
         except Exception as e:
             print(f"✗ Error: {str(e)}")
@@ -156,13 +156,13 @@ def test_invalid_inputs():
             response = requests.post(url, json=test_case['payload'])
 
             if response.status_code == 400 or response.status_code == 422:
-                print(f"✓ Correctly rejected with status {response.status_code}")
+                print(f" Correctly rejected with status {response.status_code}")
                 print(f"  Error: {response.json().get('detail', 'No detail')}")
             else:
-                print(f"✗ Unexpected status code: {response.status_code}")
+                print(f" Unexpected status code: {response.status_code}")
 
         except Exception as e:
-            print(f"✗ Error: {str(e)}")
+            print(f" Error: {str(e)}")
 
 
 def main():
@@ -175,7 +175,7 @@ def main():
     health_ok = test_health_check()
 
     if not health_ok:
-        print("\n⚠ Health check failed. Make sure the API is running!")
+        print("\n Health check failed. Make sure the API is running!")
         print("Run: python main.py")
         return
 

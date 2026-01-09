@@ -87,30 +87,30 @@ curl http://localhost:8080/health
 
 ## Make Your First Request
 
-### Using cURL
+### Example 1: Single URL Response (Quick Test)
 
+**Using cURL:**
 ```bash
 curl -X POST "http://localhost:8080/api/generate-promo-image" \
   -H "Content-Type: application/json" \
   -d '{
-    "business_name": "My Awesome Business",
-    "logo_url": "https://via.placeholder.com/300x300/0000FF/FFFFFF?text=LOGO",
-    "product_image_url": "https://via.placeholder.com/600x600/FF0000/FFFFFF?text=PRODUCT",
+    "business_name": "Coffee House",
+    "logo_url": "https://marketplace.canva.com/EAGsF1voXMQ/1/0/1600w/canva-cokelat-hitam-minimalis-logo-kopi-qPWUcYN81C0.jpg",
+    "product_image_url": "https://images.pexels.com/photos/312418/pexels-photo-312418.jpeg",
     "aspect_ratio": "9:16"
   }'
 ```
 
-### Using Python
-
+**Using Python:**
 ```python
 import requests
 
 response = requests.post(
     "http://localhost:8080/api/generate-promo-image",
     json={
-        "business_name": "My Awesome Business",
-        "logo_url": "https://via.placeholder.com/300x300",
-        "product_image_url": "https://via.placeholder.com/600x600",
+        "business_name": "Coffee House",
+        "logo_url": "https://marketplace.canva.com/EAGsF1voXMQ/1/0/1600w/canva-cokelat-hitam-minimalis-logo-kopi-qPWUcYN81C0.jpg",
+        "product_image_url": "https://images.pexels.com/photos/312418/pexels-photo-312418.jpeg",
         "aspect_ratio": "9:16"
     }
 )
@@ -118,6 +118,37 @@ response = requests.post(
 print(response.json())
 # Output: {"image_url": "http://localhost:8080/generated_images/final/promo-2026-xxx.png"}
 ```
+
+### Example 2: Multiple URLs (Background + Final)
+
+```python
+import requests
+
+response = requests.post(
+    "http://localhost:8080/api/generate-promo-image",
+    json={
+        "business_name": "Coffee House",
+        "logo_url": "https://marketplace.canva.com/EAGsF1voXMQ/1/0/1600w/canva-cokelat-hitam-minimalis-logo-kopi-qPWUcYN81C0.jpg",
+        "product_image_url": "https://images.pexels.com/photos/312418/pexels-photo-312418.jpeg",
+        "aspect_ratio": "9:16",
+        "return_layers": True  # Get both background and final
+    }
+)
+
+result = response.json()
+print(f"Background: {result['image_urls']['background_image_url']}")
+print(f"Final: {result['image_urls']['final_image_url']}")
+```
+
+### Automated Testing Script
+
+Run the comprehensive test script:
+
+```bash
+python test_real_images.py
+```
+
+This will test both single URL and layered URLs responses with real-world images.
 
 ### Using the Interactive Docs
 
@@ -143,6 +174,77 @@ print(response.json())
 5. Click "Execute"
 6. Wait 20-40 seconds for the image to be generated
 7. The response will contain the image URL that you can open in your browser
+
+## Using Your Own Images
+
+### Option 1: Using Google Images
+
+You **can** use images from Google, but you need to get the **direct image URL**:
+
+1. Search for your image on Google Images
+2. Click on the image to open it
+3. Click "Visit" to go to the source website
+4. Right-click on the image
+5. Select **"Copy Image Address"** or **"Copy Image Link"**
+6. Use that URL in the API request
+
+**Important:**
+- The URL must be a **direct link** to the image file (ending in .jpg, .png, .webp, etc.)
+- The URL must be **publicly accessible** (no login required)
+- Google's proxy URLs (encrypted-tbn0.gstatic.com) may not work
+
+**Example of correct URL format:**
+```
+https://example.com/images/logo.png
+https://cdn.example.com/products/item123.jpg
+```
+
+**Example of incorrect URL format:**
+```
+https://www.google.com/imgres?imgurl=...
+https://encrypted-tbn0.gstatic.com/...
+```
+
+### Option 2: Upload to Image Hosting (Recommended)
+
+For more reliable results, upload your images to a free hosting service:
+
+**Free Image Hosting Options:**
+- **Imgur**: imgur.com (no registration required)
+- **Postimages**: postimages.org
+- **ImgBB**: imgbb.com
+- **Cloudinary**: cloudinary.com (free tier)
+
+**Steps:**
+1. Go to any image hosting site (e.g., imgur.com)
+2. Upload your logo and product images
+3. Copy the **"Direct Link"** or **"Direct Image URL"**
+4. Use that URL in your API request
+
+**Example with Imgur:**
+```json
+{
+  "business_name": "My Store",
+  "logo_url": "https://i.imgur.com/abc123.png",
+  "product_image_url": "https://i.imgur.com/xyz789.jpg",
+  "aspect_ratio": "9:16"
+}
+```
+
+### Option 3: Use Local URLs (Development Only)
+
+If you're running a local web server, you can serve images from your computer:
+
+```bash
+# Serve current directory on port 8000
+python -m http.server 8000
+```
+
+Then use URLs like:
+```
+http://localhost:8000/logo.png
+http://localhost:8000/product.jpg
+```
 
 ### Getting Layered Images (Background + Final)
 

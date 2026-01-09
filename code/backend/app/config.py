@@ -29,17 +29,17 @@ class Settings(BaseSettings):
     # DALL-E 3 only supports: 1024x1024, 1792x1024, 1024x1792
     DALLE_DEFAULT_SIZE: str = "1024x1792"  # Default for 9:16
 
-    # Font settings for text overlay
+    # Font settings for text overlay (MAXIMUM VISIBILITY - VERY LARGE)
     FONT_PATH: Optional[str] = None  # Will use default if None
-    TITLE_FONT_SIZE: int = 80
-    DISCOUNT_FONT_SIZE: int = 120
-    SUBTITLE_FONT_SIZE: int = 50
-    BUSINESS_NAME_FONT_SIZE: int = 60
+    TITLE_FONT_SIZE: int = 110  # "Happy New Year 2026" - HUGE
+    DISCOUNT_FONT_SIZE: int = 280  # "50% Discount" - MASSIVE
+    SUBTITLE_FONT_SIZE: int = 90  # "All Services / Products" - LARGE
+    BUSINESS_NAME_FONT_SIZE: int = 70  # Business name - Clear
 
     # Layout settings
-    LOGO_SIZE: tuple = (150, 150)  # Width, Height for logo
-    LOGO_PADDING: int = 30  # Padding from edge
-    PRODUCT_MAX_SIZE: tuple = (600, 600)  # Max dimensions for product image
+    LOGO_SIZE: tuple = (150, 150)  # Moderate logo size
+    LOGO_PADDING: int = 30  # Corner padding
+    PRODUCT_MAX_SIZE: tuple = (500, 500)  # Product showcase size
 
     class Config:
         env_file = ".env"

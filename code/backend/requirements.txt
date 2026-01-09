@@ -9,6 +9,8 @@ openai==1.10.0
 
 # Image Processing
 Pillow==10.2.0
+rembg==2.0.56
+numpy
 
 # HTTP Client
 aiohttp==3.9.1
