@@ -1,6 +1,6 @@
-# AI Image Generation Service - Take Home Test
+# AI Image Generation Service
 
-This repository contains two different approaches to solve the AI Engineer Take Home Test for generating New Year 2026 promotional images.
+This repository contains two different approaches for generating New Year 2026 promotional images.
 
 ## Project Structure
 
@@ -9,7 +9,6 @@ business-tailor-ai-engineer/
 ├── code/
 │   ├── backend/          # Solution 1: Pure Image Composition
 │   └── backend_v2/       # Solution 2: Hybrid AI Generation
-├── Take_Home_Test_(AI_Engineer).pdf
 └── README.md (this file)
 ```
 
